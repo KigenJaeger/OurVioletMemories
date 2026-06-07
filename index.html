@@ -1,0 +1,382 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#8c6b9e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Our Violet Memories">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>Our Violet Memories</title>
+    <style>
+        @font-face {
+            font-family: 'Noto Sans SC';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: local('Noto Sans SC'), local('NotoSansSC-Regular'), local('PingFang SC'), local('Microsoft YaHei'), local('sans-serif');
+        }
+        @font-face {
+            font-family: 'Noto Sans SC';
+            font-style: normal;
+            font-weight: 600;
+            font-display: swap;
+            src: local('Noto Sans SC Medium'), local('NotoSansSC-Medium'), local('PingFang SC'), local('Microsoft YaHei'), local('sans-serif');
+        }
+        @font-face {
+            font-family: 'Noto Sans SC';
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+            src: local('Noto Sans SC Bold'), local('NotoSansSC-Bold'), local('PingFang SC'), local('Microsoft YaHei'), local('sans-serif');
+        }
+
+        :root { 
+            --monet-bg: #f5f0f6; --monet-surface: #ffffff; 
+            --monet-primary: #8c6b9e; --monet-primary-light: #b49bc2; 
+            --monet-text-dark: #3a2e4e; --monet-text-muted: #726385; 
+            --monet-special-bg: #d6c4e0; --monet-special-text: #4a3363; 
+            --monet-danger: #e57373; --monet-danger-bg: rgba(229, 115, 115, 0.1); --monet-danger-dark: #d32f2f;
+            --monet-edit: #6fa8dc; --monet-edit-bg: rgba(111, 168, 220, 0.1); --monet-edit-dark: #3d85c6;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background-color: var(--monet-bg); color: var(--monet-text-dark); font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; overflow: hidden; }
+        
+        .page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--monet-bg);
+            background-image: radial-gradient(at 10% 20%, rgba(214, 196, 224, 0.4) 0px, transparent 50%), radial-gradient(at 90% 80%, rgba(180, 155, 194, 0.3) 0px, transparent 50%);
+            overflow-y: auto; overflow-x: hidden;
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform: translateX(100%);
+            z-index: 10; will-change: transform;
+        }
+        .page.active { transform: translateX(0); box-shadow: -10px 0 20px rgba(0,0,0,0.05); }
+        #home-page { transform: translateX(0); z-index: 1; }
+
+        .nav-bar { padding: 40px 24px 20px; background-color: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .back-btn { font-size: 15px; color: var(--monet-primary); font-weight: 600; padding: 10px 20px 10px 0; cursor: pointer; }
+        .nav-title { flex-grow: 1; text-align: center; font-weight: 700; font-size: 18px; margin-right: 45px; }
+        
+        header { background-color: rgba(255, 255, 255, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 56px 24px 40px; border-bottom-left-radius: 36px; border-bottom-right-radius: 36px; margin-bottom: 32px; text-align: center; }
+        h1 { margin: 0; font-size: 32px; color: var(--monet-primary); font-weight: 700; }
+        .subtitle { margin: 12px 0 0; font-size: 14px; color: var(--monet-text-muted); line-height: 1.6; }
+        .total-card { background-color: var(--monet-primary); color: white; display: inline-block; padding: 10px 24px; border-radius: 100px; margin-top: 24px; font-weight: 600; }
+        .timeline { display: grid; gap: 20px; padding: 0 24px 40px; max-width: 900px; margin: 0 auto; }
+        
+        .card { background-color: var(--monet-surface); border-radius: 20px; padding: 24px; box-shadow: 0 4px 12px rgba(140, 107, 158, 0.04); cursor: pointer; transition: transform 0.2s ease; }
+        .card:active { transform: scale(0.98); }
+        .card.special { background-color: var(--monet-special-bg); color: var(--monet-special-text); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .date { font-size: 14px; font-weight: 600; }
+        .badge { background-color: var(--monet-primary-light); color: white; padding: 4px 12px; border-radius: 100px; font-size: 13px; font-weight: 600; }
+        .special .badge { background-color: rgba(255,255,255,0.9); color: var(--monet-primary); }
+        .card-title { font-size: 20px; font-weight: 700; margin: 0 0 8px; color: var(--monet-primary); }
+        .special .card-title { color: var(--monet-special-text); }
+
+        .add-card { border: 2px dashed var(--monet-primary-light); background-color: rgba(255, 255, 255, 0.4); border-radius: 20px; padding: 24px; cursor: pointer; display: flex; justify-content: center; align-items: center; min-height: 110px; transition: transform 0.2s ease, background-color 0.2s ease; margin-top: 10px; }
+        .add-card:active { transform: scale(0.98); background-color: rgba(255, 255, 255, 0.7); }
+        .add-card i { font-size: 32px; color: var(--monet-primary); font-style: normal; font-weight: 300; }
+        .add-card span { font-size: 16px; color: var(--monet-primary); font-weight: 600; margin-left: 12px; }
+
+        footer { text-align: center; padding: 20px 24px 60px; color: var(--monet-primary); font-size: 14px; line-height: 1.8; opacity: 0.85; }
+        
+        .backup-actions { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 24px; }
+        
+        .btn-backup {
+            box-sizing: border-box; border: 2px solid var(--monet-primary); color: var(--monet-primary);
+            background-color: transparent; border-radius: 100px; padding: 0 24px; height: 42px;
+            font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+            display: flex; justify-content: center; align-items: center; margin: 0;
+        }
+        .btn-backup:active { background-color: var(--monet-primary-light); color: white; border-color: var(--monet-primary-light); transform: scale(0.96); }
+
+        .content-area { padding: 24px; max-width: 900px; margin: 0 auto; padding-bottom: 60px; }
+        .quote { text-align: center; font-size: 16px; color: var(--monet-primary); font-style: italic; margin-bottom: 30px; font-weight: 500; line-height: 1.6; }
+        .time-stats { display: flex; gap: 16px; margin-bottom: 30px; }
+        .stat-card { flex: 1; background: var(--monet-surface); border-radius: 20px; padding: 20px 16px; text-align: center; }
+        .stat-label { font-size: 13px; color: var(--monet-text-muted); font-weight: 600; }
+        .stat-value { font-size: 32px; font-weight: 700; color: var(--monet-primary); margin: 8px 0; }
+        .detail-desc { font-size: 15px; line-height: 1.8; padding: 24px; background: var(--monet-special-bg); border-radius: 20px; color: var(--monet-special-text); }
+        
+        .action-btn { width: 100%; border-radius: 16px; padding: 16px; font-size: 15px; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.2s ease, background-color 0.2s ease; }
+        .action-btn svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .btn-delete { margin-top: 32px; border: 2px dashed var(--monet-danger); background-color: var(--monet-danger-bg); color: var(--monet-danger-dark); }
+        .btn-delete:active { transform: scale(0.98); background-color: rgba(229, 115, 115, 0.2); }
+        .btn-edit { margin-top: 16px; border: 2px dashed var(--monet-edit); background-color: var(--monet-edit-bg); color: var(--monet-edit-dark); }
+        .btn-edit:active { transform: scale(0.98); background-color: rgba(111, 168, 220, 0.2); }
+
+        .form-group { margin-bottom: 24px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--monet-primary); }
+        input, textarea { width: 100%; padding: 14px; border-radius: 16px; border: 1px solid rgba(180,155,194,0.3); font-size: 15px; font-family: inherit; background: white; }
+        .btn-submit { width: 100%; padding: 16px; background-color: var(--monet-primary); color: white; border: none; border-radius: 16px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        
+        #splash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #8c6b9e 0%, #b49bc2 50%, #d6c4e0 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 0.5s ease; color: white;
+        }
+        #splash.hidden { opacity: 0; pointer-events: none; }
+        #splash h1 { color: white; font-size: 28px; margin-bottom: 8px; }
+        #splash p { color: rgba(255,255,255,0.8); font-size: 14px; }
+        .splash-heart { font-size: 48px; margin-bottom: 16px; animation: heartbeat 1.5s ease-in-out infinite; }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <div class="splash-heart">❤️</div>
+        <h1>Our Violet Memories</h1>
+        <p>加载中...</p>
+    </div>
+
+    <div id="home-page" class="page active">
+        <header>
+            <h1>Our Violet Memories</h1>
+            <p class="subtitle">从内乡高中的青涩到跨越双城的奔赴<br>记录属于我们的每一次心动与缠绵</p>
+            <div class="total-card" id="totalCount">交合总计：计算中...</div>
+        </header>
+        <div class="timeline" id="timeline"></div>
+        <footer>
+            时光在走，我们的故事仍在执笔。<br>春风秋雨，未完待续...
+            <div class="backup-actions">
+                <div class="btn-backup" onclick="exportData()">导出记忆</div>
+                <label class="btn-backup">
+                    导入记忆
+                    <input type="file" style="display:none;" accept=".json" onchange="importData(event)">
+                </label>
+            </div>
+        </footer>
+    </div>
+
+    <div id="detail-page" class="page">
+        <div class="nav-bar">
+            <div class="back-btn" onclick="history.back()">← 返回</div>
+            <div class="nav-title" id="detail-title">详情</div>
+        </div>
+        <div class="content-area">
+            <div class="quote" id="detail-quote"></div>
+            <div class="time-stats">
+                <div class="stat-card"><div class="stat-label" id="days-label">已过去</div><div class="stat-value" id="days-val">--</div><div class="stat-label">天</div></div>
+                <div class="stat-card"><div class="stat-label">下一次纪念日</div><div class="stat-value" id="anni-val">--</div><div class="stat-label">天</div></div>
+            </div>
+            <div class="detail-desc" id="detail-desc"></div>
+            <div class="action-btn btn-delete" onclick="deleteCurrentEvent()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>删除这段记忆</div>
+            <div class="action-btn btn-edit" onclick="openEditPage()"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>修改记录</div>
+        </div>
+    </div>
+
+    <div id="add-page" class="page">
+        <div class="nav-bar">
+            <div class="back-btn" onclick="history.back()">← 返回</div>
+            <div class="nav-title">续写故事</div>
+        </div>
+        <div class="content-area">
+            <div class="form-group"><label>发生日期</label><input type="text" id="add-date" placeholder="如：2026.05.20"></div>
+            <div class="form-group"><label>浪漫标题</label><input type="text" id="add-title" placeholder="给这一天起个名字..."></div>
+            <div class="form-group"><label>交合次数 (纯纪念填0)</label><input type="number" id="add-count" value="1"></div>
+            <div class="form-group"><label>回忆细节</label><textarea id="add-details" rows="5" placeholder="写下属于你们的记忆..."></textarea></div>
+            <button class="btn-submit" onclick="saveNewEvent()">保存记忆</button>
+        </div>
+    </div>
+
+    <div id="edit-page" class="page">
+        <div class="nav-bar">
+            <div class="back-btn" onclick="history.back()">← 返回</div>
+            <div class="nav-title">修改记忆</div>
+        </div>
+        <div class="content-area">
+            <div class="form-group"><label>发生日期</label><input type="date" id="edit-date"></div>
+            <div class="form-group"><label>浪漫标题</label><input type="text" id="edit-title"></div>
+            <div class="form-group"><label>交合次数 (纯纪念填0)</label><input type="number" id="edit-count"></div>
+            <div class="form-group"><label>回忆细节</label><textarea id="edit-details" rows="5"></textarea></div>
+            <button class="btn-submit" onclick="saveEditedEvent()">保存修改</button>
+        </div>
+    </div>
+
+    <script>
+        const quotes = ["所爱隔山海，山海皆可平。","故事的开头是一场相遇，延续是余生有你。","你是我平淡岁月里的星辰。","风起时想你，风停时更想你。","我曾在人山人海的星光里为你呼喊，最美好的岁月都与你相关。"];
+
+        const defaultRecords = [
+            { id: 101, date: '2023.03.27', title: '相恋之始', details: '在内乡高中的校园里，我们正式确定了情侣关系。一切美好的起点。', count: 0, special: true },
+            { id: 102, date: '2023.04.01', title: '初次约会', details: '第一次去内乡县衙约会。我们一起看了《铃芽之旅》，并许下了下一个三年之约，留下了青涩又美好的回忆。', count: 0, special: true },
+            { id: 103, date: '2023.06.13', title: '一吻定情', details: '在内乡县衙旁的"莱雅客"汉堡店，青涩悸动的初吻印记，定格了我们的心动。', count: 0, special: true },
+            { id: 104, date: '2025.05.03', title: '毕业日 · 青涩初探', details: '五一劳动节的武汉之旅，在城市便捷酒店。打破界限的初次尝试，虽然浅尝辄止，却是最珍贵的蜕变。', count: 0, special: true },
+            { id: 105, date: '2025.05.04', title: '结合日 · 初试云雨', details: '依然在武汉的城市便捷酒店。第一次完全交合，将彼此毫无保留地交给了对方。', count: 2, special: true },
+            { id: 106, date: '2025.07.05', title: '盛夏热恋', details: '暑假回到家乡，在内乡的私人影院里，再次感受彼此的温度。', count: 2, special: false },
+            { id: 107, date: '2025.08.10', title: '夏末白昼', details: '依旧是内乡的私人影院，日光下的温柔缱绻。', count: 2, special: false },
+            { id: 108, date: '2025.09.04', title: '秋日呢喃', details: '暑假的尾声，私人影院里的相拥与不舍。', count: 2, special: false },
+            { id: 109, date: '2025.10.01', title: '金秋欢愉', details: '开学后的国庆长假回到家乡，熟悉的私人影院，久别重逢的喜悦。', count: 2, special: false },
+            { id: 110, date: '2025.10.06', title: '假日余韵', details: '国庆假期的尾声，私人影院里的依依不舍。', count: 2, special: false },
+            { id: 111, date: '2025.12.19', title: '跨城奔赴', details: '难掩冬日的思念，乘坐高铁从郑州奔赴荆州。在秋果酒店久违的温存。', count: 2, special: false },
+            { id: 112, date: '2025.12.20', title: '拥你入怀', details: '荆州秋果酒店，冬日里最温暖的拥抱。', count: 2, special: false },
+            { id: 113, date: '2026.01.27', title: '新年伊始 · 小插曲', details: '寒假回家。因为措施没弄好险些怀孕，是一次深刻又后怕的记忆。', count: 1, special: false },
+            { id: 114, date: '2026.02.26', title: '破镜重圆', details: '和好如初后，在私人影院里失而复得的喜悦。', count: 1, special: false },
+            { id: 115, date: '2026.04.03', title: '春日赴约', details: '清明假期再次从郑州奔赴荆州相聚。秋果酒店里春日之夜的浪漫。', count: 1, special: false },
+            { id: 116, date: '2026.04.04', title: '朝夕相伴', details: '荆州秋果酒店。早上 7:00 与下午 3:00，一整天的腻歪与陪伴。', count: 2, special: false },
+            { id: 117, date: '2026.04.06', title: '清晨美好', details: '荆州秋果酒店。早上 7:30 的晨曦中，带着临别的贪恋。', count: 1, special: false }
+        ];
+
+        let currentRecords = [];
+        let currentDetailId = null;
+
+        setTimeout(() => { const s = document.getElementById('splash'); if (s) s.classList.add('hidden'); }, 600);
+
+        if (!history.state) history.replaceState({ page: 'home-page' }, '', '#home');
+
+        window.addEventListener('popstate', (event) => {
+            let targetPage = event.state ? event.state.page : 'home-page';
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(targetPage).classList.add('active');
+            if (targetPage === 'home-page') renderHome();
+
+        // 注册 Service Worker（PWA）
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => {
+                console.log('SW registered');
+            }).catch(() => {});
+        }
+            if (targetPage === 'detail-page' && currentDetailId) loadDetailData(currentDetailId);
+        });
+
+        function navigateTo(pageId, eventId) {
+            if (pageId === 'detail-page' && eventId) loadDetailData(eventId);
+            history.pushState({ page: pageId }, '', '#' + pageId);
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function loadDetailData(id) {
+            currentDetailId = id;
+            const item = currentRecords.find(r => r.id == id);
+            if (!item) return;
+            document.getElementById('detail-title').innerText = item.title;
+            document.getElementById('detail-quote').innerText = '\u201c ' + quotes[id % quotes.length] + ' \u201d';
+            document.getElementById('detail-desc').innerHTML = item.details ? item.details.replace(/\\n/g, '<br>') : '';
+            let eventDate = new Date(item.date.replace(/\\./g, '/'));
+            let today = new Date(); today.setHours(0,0,0,0); eventDate.setHours(0,0,0,0);
+            let diffDays = Math.floor((today - eventDate) / (1000 * 3600 * 24));
+            document.getElementById('days-label').innerText = diffDays < 0 ? '距赴约还有' : (diffDays === 0 ? '就是今天' : '已过去');
+            document.getElementById('days-val').innerText = Math.abs(diffDays);
+            let nextAnni = new Date(today.getFullYear(), eventDate.getMonth(), eventDate.getDate());
+            if (nextAnni < today) nextAnni.setFullYear(today.getFullYear() + 1);
+            document.getElementById('anni-val').innerText = diffDays === 0 ? 0 : Math.ceil((nextAnni - today) / (1000 * 3600 * 24));
+        }
+
+        function renderHome() {
+            let savedData = localStorage.getItem('monetApp_v7');
+            currentRecords = savedData ? JSON.parse(savedData) : defaultRecords;
+            localStorage.setItem('monetApp_v7', JSON.stringify(currentRecords));
+            currentRecords.sort((a, b) => new Date(a.date.replace(/\\./g, '/')).getTime() - new Date(b.date.replace(/\\./g, '/')).getTime());
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+            let total = 0;
+            currentRecords.forEach(item => {
+                total += parseInt(item.count);
+                const isSpecial = item.special || parseInt(item.count) === 0;
+                let badge = item.count > 0 ? item.count + ' \u6b21' : '\u7eaa\u5ff5';
+                timeline.innerHTML += '<div class="card ' + (isSpecial ? 'special' : '') + '" onclick="navigateTo(\'detail-page\', ' + item.id + ')"><div class="card-header"><span class="date">' + item.date + '</span><div class="badge">' + badge + '</div></div><h3 class="card-title">' + item.title + '</h3></div>';
+            });
+            timeline.innerHTML += '<div class="add-card" onclick="navigateTo(\'add-page\')"><i>+</i><span>\u7eed\u5199\u65b0\u7bc7\u7ae0</span></div>';
+            document.getElementById('totalCount').innerText = '\u4ea4\u5408\u603b\u8ba1\uff1a' + total + ' \u6b21';
+        }
+
+        function saveNewEvent() {
+            let date = document.getElementById('add-date').value.trim();
+            let title = document.getElementById('add-title').value.trim();
+            if(!date || !title) return alert('\u65e5\u671f\u548c\u6807\u9898\u4e0d\u80fd\u7a7a\u7740\u54e6');
+            currentRecords.push({ id: Date.now(), date: date, title: title, count: parseInt(document.getElementById('add-count').value) || 0, details: document.getElementById('add-details').value, special: parseInt(document.getElementById('add-count').value) === 0 });
+            localStorage.setItem('monetApp_v7', JSON.stringify(currentRecords));
+            document.getElementById('add-date').value = '';
+            document.getElementById('add-title').value = '';
+            document.getElementById('add-count').value = '1';
+            document.getElementById('add-details').value = '';
+            history.back();
+        }
+
+        function deleteCurrentEvent() {
+            if (!currentDetailId) return;
+            if (confirm('\u771f\u7684\u8981\u5220\u6389\u8fd9\u6bb5\u56de\u5fc6\u5417\uff1f\u5220\u9664\u4e86\u5c31\u627e\u4e0d\u56de\u6765\u54af\u3002')) {
+                currentRecords = currentRecords.filter(r => r.id !== currentDetailId);
+                localStorage.setItem('monetApp_v7', JSON.stringify(currentRecords));
+                history.back();
+            }
+        }
+
+        function openEditPage() {
+            const item = currentRecords.find(r => r.id === currentDetailId);
+            if (!item) return;
+            document.getElementById('edit-date').value = item.date;
+            document.getElementById('edit-title').value = item.title;
+            document.getElementById('edit-count').value = item.count;
+            document.getElementById('edit-details').value = item.details || '';
+            navigateTo('edit-page');
+        }
+
+        function saveEditedEvent() {
+            let date = document.getElementById('edit-date').value.trim();
+            let title = document.getElementById('edit-title').value.trim();
+            if(!date || !title) return alert('\u65e5\u671f\u548c\u6807\u9898\u4e0d\u80fd\u7a7a\u7740\u54e6');
+            let index = currentRecords.findIndex(r => r.id === currentDetailId);
+            if (index > -1) {
+                currentRecords[index].date = date;
+                currentRecords[index].title = title;
+                currentRecords[index].count = parseInt(document.getElementById('edit-count').value) || 0;
+                currentRecords[index].details = document.getElementById('edit-details').value;
+                currentRecords[index].special = currentRecords[index].count === 0;
+                localStorage.setItem('monetApp_v7', JSON.stringify(currentRecords));
+                history.back();
+            }
+        }
+
+        function exportData() {
+            const dataStr = localStorage.getItem('monetApp_v7');
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'OurMemories_Backup.json';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        localStorage.setItem('monetApp_v7', JSON.stringify(importedData));
+                        alert('\u8bb0\u5fc6\u6062\u590d\u6210\u529f\uff01');
+                        renderHome();
+
+        // 注册 Service Worker（PWA）
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => {
+                console.log('SW registered');
+            }).catch(() => {});
+        }
+                    } else { alert('\u6587\u4ef6\u683c\u5f0f\u4f3c\u4e4e\u4e0d\u5bf9\u54e6\u3002'); }
+                } catch (err) { alert('\u8bfb\u53d6\u5931\u8d25\uff0c\u8bf7\u786e\u4fdd\u5bfc\u5165\u7684\u662f\u4e4b\u524d\u5bfc\u51fa\u7684 JSON \u6587\u4ef6\u3002'); }
+            };
+            reader.readAsText(file);
+        }
+
+        renderHome();
+
+        // 注册 Service Worker（PWA）
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => {
+                console.log('SW registered');
+            }).catch(() => {});
+        }
+    </script>
+</body>
+</html>
+
